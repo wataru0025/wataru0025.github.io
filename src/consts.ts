@@ -4,6 +4,8 @@ export const SITE: Site = {
   NAME: "Cotton's website",
   EMAIL: "",
   NUM_POSTS_ON_HOMEPAGE: 3,
+  // 記事で image を指定しなかったときの SNS シェア画像
+  OGP_IMAGE: "/images/ogp/default.png",
 };
 
 export const HOME: Metadata = {

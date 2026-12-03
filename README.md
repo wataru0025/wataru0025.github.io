@@ -28,12 +28,17 @@ title: "記事のタイトル"
 description: "一覧に出る短い説明"
 date: "2026-08-14"
 draft: false
+image: "/images/ogp/記事名.png"  # 省略可
 ---
 
 本文
 ```
 
 `draft: true` にすると公開されません。
+
+`image` は X などでシェアされたときに出るサムネイルです。1200×630 の画像を
+`public/images/ogp/` に置き、`/images/ogp/ファイル名` で指定します。
+省略すると `public/images/ogp/default.png` (サイト共通) が使われます。
 
 ## 見た目を変える
 

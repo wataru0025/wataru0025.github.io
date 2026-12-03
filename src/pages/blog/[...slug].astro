@@ -21,7 +21,13 @@ const post = Astro.props;
 const { Content } = await post.render();
 ---
 
-<PageLayout title={post.data.title} description={post.data.description}>
+<PageLayout
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.image}
+  type="article"
+  publishedTime={post.data.date}
+>
   <section class="hero hero-sm">
     <Container narrow>
       <p class="eyebrow animate">

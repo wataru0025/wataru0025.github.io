@@ -7,15 +7,24 @@ import { SITE } from "@consts";
 type Props = {
   title: string;
   description: string;
+  image?: string;
+  type?: "website" | "article";
+  publishedTime?: Date;
 };
 
-const { title, description } = Astro.props;
+const { title, description, image, type, publishedTime } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="ja">
   <head>
-    <Head title={`${title} | ${SITE.NAME}`} description={description} />
+    <Head
+      title={`${title} | ${SITE.NAME}`}
+      description={description}
+      image={image}
+      type={type}
+      publishedTime={publishedTime}
+    />
   </head>
   <body>
     <Header />
