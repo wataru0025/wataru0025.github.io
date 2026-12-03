@@ -4,17 +4,17 @@ import Container from "@components/Container.astro";
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 
 const links = [
+  { href: "/blog", label: "notes" },
   { href: "/about", label: "about" },
-  { href: "/blog", label: "blog" },
   { href: "/links", label: "links" },
 ];
 ---
 
 <header>
   <Container>
-    <div class="nav">
-      <a href="/" class="nav-brand">cotton<span class="dot">.</span></a>
-      <nav class="nav-links">
+    <div class="site-header">
+      <a href="/" class="site-brand">cotton7.me</a>
+      <nav class="site-nav" aria-label="サイト内">
         {
           links.map((link) => (
             <a

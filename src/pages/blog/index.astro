@@ -30,32 +30,36 @@ const formatDay = (date: Date) =>
 ---
 
 <PageLayout title={BLOG.TITLE} description={BLOG.DESCRIPTION}>
-  <PageHero eyebrow="書いたもの" title="Notes" />
+  <PageHero eyebrow="書いたもの" title="notes" />
 
-  <div class="main">
-    <Container>
-      {
-        years.map((year) => (
-          <section class="section animate">
-            <div class="section-head">
-              <h2>{year}</h2>
-              <span class="count">{String(posts[year].length).padStart(2, "0")}</span>
-            </div>
-            {posts[year].map((post) => (
-              <a class="post" href={`/blog/${post.slug}`}>
-                <time datetime={post.data.date.toISOString()}>
-                  {formatDay(post.data.date)}
-                </time>
-                <span class="post-title">
-                  {post.data.draft && <span class="tag">下書き</span>}
-                  {post.data.title}
-                  <span class="post-sub">{post.data.description}</span>
-                </span>
-              </a>
-            ))}
-          </section>
-        ))
-      }
-    </Container>
-  </div>
+  <Container>
+    {
+      years.map((year) => (
+        <section class="sec animate">
+          <h2 class="sec-h">
+            {year}
+            <small>{String(posts[year].length).padStart(2, "0")}</small>
+          </h2>
+          <div class="sec-b">
+            <ol class="rows">
+              {posts[year].map((post) => (
+                <li>
+                  <a class="row" href={`/blog/${post.slug}`}>
+                    <time datetime={post.data.date.toISOString()}>{formatDay(post.data.date)}</time>
+                    <span>
+                      <span class="row-title">
+                        {post.data.draft && <span class="tag">下書き</span>}
+                        {post.data.title}
+                      </span>
+                      <span class="row-sub">{post.data.description}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      ))
+    }
+  </Container>
 </PageLayout>

@@ -18,15 +18,21 @@ export default {
         },
         muted: "var(--muted)",
         line: "var(--line)",
+        accent: {
+          DEFAULT: "var(--accent)",
+          ink: "var(--accent-ink)",
+          soft: "var(--accent-soft)",
+        },
+        // 旧名。AtCoder のカードなどが使っている
         ai: {
           DEFAULT: "var(--ai)",
           soft: "var(--ai-soft)",
         },
       },
       fontFamily: {
-        sans: ["Zen Kaku Gothic New", "Space Grotesk", ...defaultTheme.fontFamily.sans],
-        display: ["Space Grotesk", ...defaultTheme.fontFamily.sans],
-        mono: ["JetBrains Mono", ...defaultTheme.fontFamily.mono],
+        sans: ["Geist", "Noto Sans JP", ...defaultTheme.fontFamily.sans],
+        jp: ["Noto Sans JP", ...defaultTheme.fontFamily.sans],
+        mono: ["Geist Mono", "Noto Sans JP", ...defaultTheme.fontFamily.mono],
       },
       maxWidth: {
         wrap: "var(--wrap)",

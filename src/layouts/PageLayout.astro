@@ -10,9 +10,11 @@ type Props = {
   image?: string;
   type?: "website" | "article";
   publishedTime?: Date;
+  /** フッター右側の一言 */
+  footerNote?: string;
 };
 
-const { title, description, image, type, publishedTime } = Astro.props;
+const { title, description, image, type, publishedTime, footerNote } = Astro.props;
 ---
 
 <!doctype html>
@@ -31,6 +33,6 @@ const { title, description, image, type, publishedTime } = Astro.props;
     <main>
       <slot />
     </main>
-    <Footer />
+    <Footer note={footerNote} />
   </body>
 </html>

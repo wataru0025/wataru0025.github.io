@@ -2,48 +2,45 @@
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import PageHero from "@components/PageHero.astro";
+import { FRIENDS } from "@consts";
 
-const friends = [
-  { name: "しおり", href: "https://shiori-02-14.github.io/Homepage/", icon: "/icons/shiori.jpg", note: "" },
-  { name: "柴犬被り", href: "https://memo.shibadogcap.com/", icon: "/icons/shiba.jpg", note: "" },
-  { name: "トラマト", href: "https://toramutton.me/", icon: "/icons/toramutton.jpg", note: "" },
-  { name: "Fasky", href: "https://thunfasky.com/", icon: "/icons/fasky.jpg", note: "" },
-  { name: "てせ", href: "https://ctes091x.net/", icon: "/icons/tese.jpg", note: "" },
-  { name: "えぬぴー", href: "https://negapainter.work/", icon: "/icons/np.jpg", note: "" },
-  { name: "ミリ", href: "https://my-pages-3kvr.vercel.app/", icon: "/icons/miri.jpg", note: "" },
-  { name: "募集中", href: "https://google.com", icon: null, note: "知り合い勝手に入れるかも" },
-];
+const host = (href: string) => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
 ---
 
 <PageLayout title="Links" description="友人のサイトなど、行き先のリスト">
-  <PageHero eyebrow="行き先" title="Links" />
+  <PageHero eyebrow="adj[cotton] — となりのサイト" title="links" />
 
-  <div class="main">
-    <Container>
-      <section class="section animate">
-        <div class="section-head">
-          <h2>Friends</h2>
-          <span class="count">{String(friends.length).padStart(2, "0")}</span>
-        </div>
-        {
-          friends.map((friend) => (
-            <a class="friend" href={friend.href} target="_blank" rel="noopener noreferrer">
-              {
-                friend.icon ? (
-                  <img src={friend.icon} alt="" loading="lazy" />
-                ) : (
-                  <span class="friend-blank" aria-hidden="true">+</span>
-                )
-              }
+  <Container>
+    <section class="sec animate">
+      <h2 class="sec-h">friends<small>{String(FRIENDS.length).padStart(2, "0")}</small></h2>
+      <div class="sec-b">
+        <ul class="friends">
+          {
+            FRIENDS.map((friend) => (
+              <li>
+                <a class="friend" href={friend.href} target="_blank" rel="noopener noreferrer">
+                  <img src={friend.icon} alt="" loading="lazy" width="40" height="40" />
+                  <span>
+                    <span class="friend-name">{friend.name}</span>
+                    <span class="friend-host">{host(friend.href)}</span>
+                  </span>
+                  <span class="friend-go" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <div class="friend">
+              <span class="friend-blank" aria-hidden="true">+</span>
               <span>
-                <span class="friend-name">{friend.name}</span>
-                {friend.note && <span class="friend-note">{friend.note}</span>}
+                <span class="friend-name">募集中</span>
+                <span class="friend-host">知り合い勝手に入れるかも</span>
               </span>
-              <span class="friend-go">↗</span>
-            </a>
-          ))
-        }
-      </section>
-    </Container>
-  </div>
+              <span></span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </Container>
 </PageLayout>
