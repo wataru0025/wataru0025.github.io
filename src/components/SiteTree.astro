@@ -1,0 +1,302 @@
+---
+// トップページの「サイトの木」。レイアウトは src/lib/tree.ts でビルド時に計算し、
+// ここでは SVG を書き出すのと、近づいたときの強調をブラウザ側でやるだけ。
+import type { Tree } from "@lib/tree";
+
+type Props = { tree: Tree };
+
+const { tree } = Astro.props;
+const byId = Object.fromEntries(tree.nodes.map((n) => [n.id, n]));
+const edges = tree.nodes.filter((n) => n.parent);
+
+// ブラウザ側で使う最小限のデータ
+const data = {
+  now: tree.nowId,
+  nodes: Object.fromEntries(
+    tree.nodes.map((n) => [n.id, { p: n.parent, label: n.label, meta: n.meta, branch: n.branch ?? null }]),
+  ),
+  previews: Object.fromEntries(
+    Object.entries(tree.previews).map(([id, p]) => [id, { ...p, src: byId[id].image }]),
+  ),
+  cross: tree.crossEdges,
+};
+
+const curve = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  `M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${((a.x + b.x) / 2).toFixed(1)} ${(Math.max(a.y, b.y) + 40).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+---
+
+<figure class="tree" data-tree>
+  <div>
+    <svg
+      viewBox={`0 0 ${tree.width} ${tree.height}`}
+      role="group"
+      aria-label="このサイトの木。頂点に近づくと、根からその頂点までの道が強調される"
+    >
+      {
+        tree.crossEdges.map((c) => (
+          <path class="tree-cross" data-a={c.from} data-b={c.to} d={curve(byId[c.from], byId[c.to])} />
+        ))
+      }
+      {
+        edges.map((n) => {
+          const p = byId[n.parent!];
+          return (
+            <line
+              class:list={["tree-edge", { "is-leaf": n.branch }]}
+              data-id={n.id}
+              data-branch={n.branch}
+              x1={p.x.toFixed(1)}
+              y1={p.y.toFixed(1)}
+              x2={n.x.toFixed(1)}
+              y2={n.y.toFixed(1)}
+            />
+          );
+        })
+      }
+      {
+        tree.zones.map((z) => (
+          <rect class="tree-zone" data-zone={z.branch} x={z.x} y={z.y} width={z.w} height={z.h} />
+        ))
+      }
+      {
+        tree.nodes.map((n) => {
+          const inner = (
+            <>
+              <circle class="tree-hit" cx={n.x.toFixed(1)} cy={n.y.toFixed(1)} r="16" />
+              <circle class="tree-dot" cx={n.x.toFixed(1)} cy={n.y.toFixed(1)} r={n.id === "root" ? 6 : 3.4} />
+              <text x={n.labelX.toFixed(1)} y={n.labelY.toFixed(1)} text-anchor={n.anchor}>
+                {n.label}
+                {n.count !== undefined && <tspan class="tree-count" dx="6">{n.count}</tspan>}
+              </text>
+            </>
+          );
+          const common = {
+            class: `tree-node${n.branch ? " is-leaf" : ""}${n.id === "root" ? " is-root" : ""}${n.parent === "root" ? " is-branch" : ""}`,
+            "data-id": n.id,
+            "data-branch": n.branch,
+            style: `transform-origin: ${n.x.toFixed(1)}px ${n.y.toFixed(1)}px`,
+          };
+          return n.href ? (
+            <a
+              {...common}
+              href={n.href}
+              target={n.external ? "_blank" : undefined}
+              rel={n.external ? "noopener noreferrer" : undefined}
+              aria-label={`${n.label}：${n.meta}`}
+            >
+              {inner}
+            </a>
+          ) : (
+            <g {...common} tabindex="0" aria-label={`${n.label}：${n.meta}`}>
+              {inner}
+            </g>
+          );
+        })
+      }
+      <g class="tree-preview" aria-hidden="true">
+        <clipPath id="tree-preview-clip">
+          <rect class="tree-preview-shape" x="0" y="0" width="1" height="1" />
+        </clipPath>
+        <rect class="tree-preview-shape tree-preview-frame" x="0" y="0" width="1" height="1" />
+        <image class="tree-preview-img" x="0" y="0" width="1" height="1" preserveAspectRatio="xMidYMid slice" clip-path="url(#tree-preview-clip)" />
+      </g>
+    </svg>
+  </div>
+  <figcaption class="tree-caption" aria-live="polite">
+    <span class="tree-crumb"></span>
+    <span class="tree-meta"></span>
+  </figcaption>
+  <script is:inline type="application/json" data-tree-data set:html={JSON.stringify(data)} />
+</figure>
+
+<style>
+  .tree {
+    margin: 0;
+  }
+
+  .tree svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: "Geist Mono", "Noto Sans JP", ui-monospace, monospace;
+    font-size: 11px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tree-edge {
+    stroke: var(--ink);
+    stroke-width: 0.8;
+    opacity: 0.6;
+    transition: opacity 0.25s, stroke 0.2s, stroke-width 0.2s;
+  }
+
+  .tree-cross {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.7;
+    stroke-dasharray: 3 4;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .tree-zone,
+  .tree-hit {
+    fill: transparent;
+  }
+
+  .tree-node {
+    cursor: pointer;
+    outline: none;
+    transform-box: view-box;
+    transition: opacity 0.25s, transform 0.2s;
+    opacity: 0.9;
+  }
+
+  .tree-dot {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1;
+    transition: fill 0.2s, stroke 0.2s;
+  }
+
+  .tree-node.is-root .tree-dot {
+    fill: var(--ink);
+  }
+
+  .tree-node text {
+    fill: var(--muted);
+    transition: fill 0.2s;
+  }
+
+  .tree-node.is-root text,
+  .tree-node.is-branch text {
+    font-size: 12px;
+  }
+
+  .tree-count {
+    font-size: 10px;
+    fill: var(--muted);
+  }
+
+  /* 畳まれている葉。ほかのどの状態よりも優先して隠す */
+  .tree .is-leaf:not(.is-open) {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+
+  .tree.is-active .tree-edge,
+  .tree.is-active .tree-node {
+    opacity: 0.25;
+  }
+
+  .tree.is-active .tree-node {
+    opacity: 0.4;
+  }
+
+  .tree .tree-node.is-leaf.is-open {
+    opacity: 0.6;
+  }
+
+  .tree.is-active .tree-node.is-leaf.is-open:not(.is-on) {
+    opacity: 0.4;
+  }
+
+  .tree.is-active .tree-edge.is-leaf.is-open:not(.is-on) {
+    opacity: 0.25;
+  }
+
+  /* 根から選んだ頂点までの道 */
+  .tree .tree-edge.is-on {
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    opacity: 1;
+  }
+
+  .tree .tree-node.is-on,
+  .tree .tree-node.is-leaf.is-open.is-on {
+    opacity: 1;
+  }
+
+  .tree .tree-node.is-on:not(.is-root) .tree-dot {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+
+  .tree .tree-node.is-on text {
+    fill: var(--ink);
+  }
+
+  .tree .tree-node.is-target {
+    transform: scale(1.4);
+  }
+
+  .tree .tree-cross.is-on {
+    opacity: 0.6;
+  }
+
+  .tree-preview {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .tree-preview.is-on {
+    opacity: 1;
+  }
+
+  .tree-preview-frame {
+    fill: #fff;
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  /* スマホ：木は画面幅に収め、枝と年表の名前だけ大きくして読めるようにする。
+     葉の名前は省き、タップしたときに下の説明と画像で見せる */
+  @media (max-width: 640px) {
+    .tree svg {
+      font-size: 20px;
+    }
+
+    .tree-node.is-root text,
+    .tree-node.is-branch text {
+      font-size: 17px;
+    }
+
+    .tree-count {
+      font-size: 14px;
+    }
+
+    .tree-node.is-leaf text {
+      display: none;
+    }
+
+    .tree-hit {
+      r: 22px;
+    }
+  }
+
+  .tree-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 48px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-family: "Geist Mono", "Noto Sans JP", ui-monospace, monospace;
+    font-size: 12px;
+  }
+
+  .tree-crumb {
+    color: var(--accent-ink);
+  }
+
+  .tree-meta {
+    color: var(--muted);
+  }
+</style>
+
+<script>
+  import { initTrees } from "@lib/tree-client";
+
+  document.addEventListener("astro:page-load", initTrees);
+</script>

@@ -3,20 +3,7 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import PageHero from "@components/PageHero.astro";
 import AtCoderTracker from "@components/AtCoderTracker.astro";
-import { SOCIALS, ATCODER } from "@consts";
-
-const socialLabels: Record<string, string> = {
-  "twitter-x": "X / Twitter",
-  github: "GitHub",
-};
-
-const sideLinks = [
-  ...SOCIALS.map((social) => ({
-    label: socialLabels[social.NAME] ?? social.NAME,
-    href: social.HREF,
-  })),
-  { label: "AtCoder", href: `https://atcoder.jp/users/${ATCODER.HANDLE}` },
-];
+import { ACCOUNTS } from "@consts";
 
 const interests = [
   "競技プログラミング",
@@ -37,84 +24,67 @@ const specs = [
 ---
 
 <PageLayout title="About" description="cotton のプロフィール、使っている道具、AtCoder のレート">
-  <PageHero eyebrow="自己紹介" title="About" />
+  <PageHero eyebrow="自己紹介" title="about" />
 
-  <div class="main">
-    <Container class="cols">
-      <aside class="side animate">
-        <h2>Profile</h2>
-        <p>
+  <Container>
+    <section class="sec animate">
+      <h2 class="sec-h">profile<small>cotton</small></h2>
+      <div class="sec-b grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <p class="jp m-0">
           電気通信大学、情報理工学域に通う大学生です。最近は競技プログラミングにはまっています。
         </p>
-        <ul class="linklist">
+        <dl class="kv m-0">
           {
-            sideLinks.map((link) => (
+            ACCOUNTS.map((account) => (
+              <>
+                <dt>{account.key}</dt>
+                <dd>
+                  <a href={account.href} target="_blank" rel="noopener noreferrer">
+                    {account.handle}
+                  </a>
+                </dd>
+              </>
+            ))
+          }
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec animate">
+      <h2 class="sec-h">interests<small>趣味・興味</small></h2>
+      <div class="sec-b">
+        <ul class="spec">
+          {interests.map((interest) => <li class="jp"><span class="key">—</span><span>{interest}</span></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <AtCoderTracker />
+
+    <section class="sec animate">
+      <h2 class="sec-h">skills<small>よく使うもの</small></h2>
+      <div class="sec-b">
+        <ul class="spec">
+          <li><span class="key">言語</span><span class="tags">{languages.map((lang) => <span>{lang}</span>)}</span></li>
+          <li><span class="key">ツール</span><span class="tags">{tools.map((tool) => <span>{tool}</span>)}</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec animate">
+      <h2 class="sec-h">machine<small>PC環境</small></h2>
+      <div class="sec-b">
+        <ul class="spec">
+          {
+            specs.map((spec) => (
               <li>
-                <a href={link.href} target="_blank" rel="noopener noreferrer">
-                  {link.label} <span>↗</span>
-                </a>
+                <span class="key">{spec.key}</span>
+                <span>{spec.value}</span>
               </li>
             ))
           }
         </ul>
-      </aside>
-
-      <div class="content">
-        <section class="section animate">
-          <div class="section-head">
-            <h2>Interests</h2>
-            <span class="count">趣味・興味</span>
-          </div>
-          <ul class="tl">
-            {
-              interests.map((interest) => (
-                <li>
-                  <time>—</time>
-                  <span>{interest}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-
-        <AtCoderTracker />
-
-        <section class="section animate">
-          <div class="section-head">
-            <h2>Skills</h2>
-            <span class="count">よく使うもの</span>
-          </div>
-          <div class="now">
-            <h3>言語</h3>
-            <div class="tags" style="padding-left:16px">
-              {languages.map((lang) => <span class="tag">{lang}</span>)}
-            </div>
-          </div>
-          <div class="now">
-            <h3>ツール</h3>
-            <div class="tags" style="padding-left:16px">
-              {tools.map((tool) => <span class="tag">{tool}</span>)}
-            </div>
-          </div>
-        </section>
-
-        <section class="section animate">
-          <div class="section-head">
-            <h2>Machine</h2>
-            <span class="count">PC環境</span>
-          </div>
-          <ul class="spec">
-            {
-              specs.map((spec) => (
-                <li>
-                  <span class="key">{spec.key}</span>
-                  <span>{spec.value}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
       </div>
-    </Container>
-  </div>
+    </section>
+  </Container>
 </PageLayout>

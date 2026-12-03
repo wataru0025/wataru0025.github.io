@@ -78,45 +78,46 @@ if (data && data.points.length > 0) {
 }
 ---
 
-<section class="section animate">
-  <div class="section-head">
-    <h2>AtCoder</h2>
+<section class="sec animate">
+  <h2 class="sec-h">
+    atcoder
     <a
       href={`https://atcoder.jp/users/${ATCODER.HANDLE}`}
       target="_blank"
       rel="noopener noreferrer"
-      class="count hover:text-ai"
+      class="text-[11px] text-muted hover:text-accent-ink transition-colors"
     >
       @{ATCODER.HANDLE} ↗
     </a>
-  </div>
+  </h2>
 
+  <div class="sec-b">
   {
     data && curColor && maxColor ? (
       <div class="space-y-6">
         <div class="flex flex-wrap gap-4">
-          <div class="flex-1 min-w-[140px] p-4 border border-line rounded-sm">
+          <div class="flex-1 min-w-[140px] p-4 border border-line ">
             <div class="font-mono text-[11px] tracking-wider uppercase text-muted mb-1">現在レート</div>
             <div class="flex items-baseline gap-2">
               <span class="text-3xl font-bold" style={`color:${curColor.hex}`}>
                 {data.current}
               </span>
               <span
-                class="text-xs font-semibold px-2 py-0.5 rounded-full text-white"
+                class="text-xs font-semibold px-2 py-0.5 rounded-sm text-white"
                 style={`background:${curColor.hex}`}
               >
                 {curColor.name}
               </span>
             </div>
           </div>
-          <div class="flex-1 min-w-[140px] p-4 border border-line rounded-sm">
+          <div class="flex-1 min-w-[140px] p-4 border border-line ">
             <div class="font-mono text-[11px] tracking-wider uppercase text-muted mb-1">最高レート</div>
             <div class="flex items-baseline gap-2">
               <span class="text-3xl font-bold" style={`color:${maxColor.hex}`}>
                 {data.max}
               </span>
               <span
-                class="text-xs font-semibold px-2 py-0.5 rounded-full text-white"
+                class="text-xs font-semibold px-2 py-0.5 rounded-sm text-white"
                 style={`background:${maxColor.hex}`}
               >
                 {maxColor.name}
@@ -126,7 +127,7 @@ if (data && data.points.length > 0) {
         </div>
 
         {chart && (
-          <div class="p-4 border border-line rounded-sm overflow-hidden">
+          <div class="p-4 border border-line  overflow-hidden">
             <div class="font-mono text-[11px] tracking-wider uppercase text-muted mb-2">
               レート推移（{data.points.length} 回）
             </div>
@@ -198,4 +199,5 @@ if (data && data.points.length > 0) {
       <p class="text-muted text-sm">AtCoder のデータを取得できませんでした。</p>
     )
   }
+  </div>
 </section>

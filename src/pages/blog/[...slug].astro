@@ -2,7 +2,6 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
-import FormattedDate from "@components/FormattedDate.astro";
 import { readingTime } from "@lib/utils";
 
 export async function getStaticPaths() {
@@ -19,6 +18,9 @@ type Props = CollectionEntry<"blog">;
 
 const post = Astro.props;
 const { Content } = await post.render();
+
+const date = post.data.date;
+const formatted = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, "0")}.${String(date.getDate()).padStart(2, "0")}`;
 ---
 
 <PageLayout
@@ -28,23 +30,23 @@ const { Content } = await post.render();
   type="article"
   publishedTime={post.data.date}
 >
-  <section class="hero hero-sm">
-    <Container narrow>
-      <p class="eyebrow animate">
-        <FormattedDate date={post.data.date} />
-        <span>&bull;</span>
+  <Container narrow>
+    <section class="page-head">
+      <p class="page-eyebrow animate">
+        <a href="/blog" class="hover:text-accent-ink transition-colors">notes</a>
+        <span>/</span>
+        <time datetime={date.toISOString()}>{formatted}</time>
+        <span>·</span>
         <span>{readingTime(post.body)}</span>
       </p>
-      <h1 class="name name-sm animate">{post.data.title}</h1>
-    </Container>
-  </section>
+      <h1 class="page-title page-title-jp animate">{post.data.title}</h1>
+    </section>
 
-  <div class="main">
-    <Container narrow>
+    <div class="py-10">
       <article class="animate">
         <Content />
       </article>
-      <a class="more animate" href="/blog">← Notes に戻る</a>
-    </Container>
-  </div>
+      <a class="more animate" href="/blog">← notes に戻る</a>
+    </div>
+  </Container>
 </PageLayout>

@@ -10,7 +10,25 @@ export type Metadata = {
   DESCRIPTION: string;
 };
 
-export type Socials = {
-  NAME: string;
-  HREF: string;
-}[];
+export type Account = {
+  name: string;
+  key: string;
+  handle: string;
+  href: string;
+  icon: string;
+};
+
+export type Friend = {
+  name: string;
+  href: string;
+  icon: string;
+};
+
+export type TimelineItem = {
+  year: string;
+  /** トップの木の頂点に付く短い名前 */
+  label: string;
+  body: string;
+  /** 木でこの頂点に近づいたときに出す画像 */
+  image?: string;
+};

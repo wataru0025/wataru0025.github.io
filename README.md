@@ -10,10 +10,11 @@ https://cotton7.me
 src/
   pages/          ページ (index / about / blog / links)
   layouts/        PageLayout — 全ページ共通の外枠
-  components/     Head, Header, Footer, PageHero, AtCoderTracker など
+  components/     Head, Header, Footer, PageHero, SiteTree, AtCoderTracker など
   content/blog/   ブログ記事 (Markdown)
+  lib/            tree.ts (トップの木の配置) / tree-client.ts (木の動き) など
   styles/         global.css — デザイントークンと各パーツのCSS
-  consts.ts       サイト名、説明文、SNSリンク、AtCoderのハンドル
+  consts.ts       サイト名、外部アカウント、相互リンク、年表、AtCoderのハンドル
 public/           そのまま配信される画像類
 ```
 
@@ -29,6 +30,8 @@ description: "一覧に出る短い説明"
 date: "2026-08-14"
 draft: false
 image: "/images/ogp/記事名.png"  # 省略可
+short: "短い名前"                # 省略可。トップの木の頂点に付く名前
+event: "ICPC"                    # 省略可。年表のどの出来事の記事か
 ---
 
 本文
@@ -39,6 +42,24 @@ image: "/images/ogp/記事名.png"  # 省略可
 `image` は X などでシェアされたときに出るサムネイルです。1200×630 の画像を
 `public/images/ogp/` に置き、`/images/ogp/ファイル名` で指定します。
 省略すると `public/images/ogp/default.png` (サイト共通) が使われます。
+トップの木で記事の頂点に近づいたときにも、この画像が出ます。
+
+`short` はトップの木で記事の頂点に付く短い名前です。省略するとタイトルの先頭
+8文字になります。`event` に年表（`src/consts.ts` の `TIMELINE`）の `label` を
+書くと、木の上で記事とその出来事が破線で結ばれます。
+
+## トップの木
+
+トップページの木は、記事・年表・相互リンク・外部アカウントのデータから
+ビルド時に自動で組み立てています。手で描き直す必要はありません。
+
+- `notes/` — 最新の記事（`SITE.NUM_POSTS_ON_HOMEPAGE` 件）
+- `path/` — `TIMELINE`。枝分かれしない一本道で、最後の項目が「いま」
+- `links/` — `FRIENDS`
+- `elsewhere/` — `ACCOUNTS`
+
+相互リンクを足すときは `src/consts.ts` の `FRIENDS` に1行足し、アイコンを
+`public/icons/` に置きます。トップの木と `/links` の両方に出ます。
 
 ## 見た目を変える
 
@@ -48,13 +69,14 @@ CSS変数にまとまっています。`:root` がライト、`html.dark` がダ
 
 ```css
 :root {
-  --paper: #f2f2ef;  /* 背景 */
-  --ink:   #16181c;  /* 文字 */
-  --ai:    #1e3a8f;  /* アクセントの藍 */
+  --paper:  #f3f2ee;  /* 背景（方眼紙） */
+  --grid:   #e4e2dc;  /* 方眼の線 */
+  --ink:    #1a1a1a;  /* 文字と線 */
+  --accent: #e0431a;  /* 朱。木の「いま」への道など */
 }
 ```
 
-同じ色は `tailwind.config.mjs` にも登録してあるので、`text-ai` や
+同じ色は `tailwind.config.mjs` にも登録してあるので、`text-accent-ink` や
 `border-line` のようなクラスとしても使えます。
 
 ## AtCoder のレート
